@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "ecologyMapId": "ecology:fritz-powerline-1220-1260-documented-v1",
+  "capabilityMapId": null,
+  "priorEcologyMapId": null,
+  "devices": [
+    {
+      "deviceRef": "device:fritz-powerline-1220",
+      "artifacts": [],
+      "components": [],
+      "ecosystems": [
+        {
+          "id": "ecosystem:fritz1220-local-management",
+          "ecosystem": "AVM FRITZ local management",
+          "role": "managed-endpoint",
+          "locality": "local",
+          "onboarding": null,
+          "trustRelationship": "Official vendor documentation advertises browser/FRITZ!Powerline-tool management; runtime endpoint/auth remains unverified.",
+          "dependsOnDeviceRefs": [],
+          "radioProtocolRefs": [
+            "radio:fritz1220-powerline",
+            "radio:fritz1220-ethernet"
+          ],
+          "capabilityRefs": [],
+          "evidenceState": "documented",
+          "evidenceRefs": [
+            "evidence:issue38-vendor-survey"
+          ],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": "DIRECT_CONTROL_PLANE_NOT_RUNTIME_VERIFIED",
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "radiosAndProtocols": [
+        {
+          "id": "radio:fritz1220-powerline",
+          "technology": "powerline",
+          "role": "data-plane-bridge",
+          "bandOrTransport": "HomePlug AV; up to 1.2 Gbit/s; 2x2 MIMO; AES-128",
+          "bridgesToRefs": [
+            "radio:fritz1220-ethernet"
+          ],
+          "evidenceState": "documented",
+          "evidenceRefs": [
+            "evidence:issue38-vendor-survey"
+          ],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "radio:fritz1220-ethernet",
+          "technology": "ethernet",
+          "role": "lan-bridge",
+          "bandOrTransport": "2x Gigabit Ethernet",
+          "bridgesToRefs": [
+            "radio:fritz1220-powerline"
+          ],
+          "evidenceState": "documented",
+          "evidenceRefs": [
+            "evidence:issue38-vendor-survey"
+          ],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "networkBehavior": {
+        "addressing": {
+          "mode": "unknown",
+          "fallback": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "dns": {
+          "routerProvidedRespected": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          },
+          "encryptedDns": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          },
+          "hardCodedResolver": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          },
+          "directIpBypass": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          }
+        },
+        "ipv6": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "timeSource": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "discovery": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "cloudDependency": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "sideChannels": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "tls": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "destinationClassFingerprints": [],
+        "evidenceRefs": [],
+        "drift": {
+          "status": "unknown",
+          "revalidationRequired": false,
+          "reasonCode": "NETWORK_BEHAVIOR_NOT_CHARACTERIZED",
+          "priorFingerprint": null,
+          "currentFingerprint": null
+        }
+      },
+      "drift": {
+        "status": "unknown",
+        "revalidationRequired": false,
+        "reasonCode": "CONTROL_AND_NETWORK_BEHAVIOR_UNVERIFIED",
+        "priorFingerprint": null,
+        "currentFingerprint": null
+      }
+    },
+    {
+      "deviceRef": "device:fritz-powerline-1260",
+      "artifacts": [],
+      "components": [],
+      "ecosystems": [
+        {
+          "id": "ecosystem:fritz1260-local-management",
+          "ecosystem": "AVM FRITZ local management",
+          "role": "managed-endpoint",
+          "locality": "local",
+          "onboarding": null,
+          "trustRelationship": "Official AVM documentation identifies an independent local Web UI; runtime endpoint/auth remains unverified.",
+          "dependsOnDeviceRefs": [],
+          "radioProtocolRefs": [
+            "radio:fritz1260-powerline",
+            "radio:fritz1260-ethernet",
+            "radio:fritz1260-wifi"
+          ],
+          "capabilityRefs": [],
+          "evidenceState": "documented",
+          "evidenceRefs": [
+            "evidence:issue39-vendor-survey"
+          ],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": "DIRECT_CONTROL_PLANE_NOT_RUNTIME_VERIFIED",
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "radiosAndProtocols": [
+        {
+          "id": "radio:fritz1260-powerline",
+          "technology": "powerline",
+          "role": "data-plane-bridge",
+          "bandOrTransport": "HomePlug AV; up to 1.2 Gbit/s; 2x2 MIMO; AES-128",
+          "bridgesToRefs": [
+            "radio:fritz1260-ethernet",
+            "radio:fritz1260-wifi"
+          ],
+          "evidenceState": "documented",
+          "evidenceRefs": [
+            "evidence:issue39-vendor-survey"
+          ],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "radio:fritz1260-ethernet",
+          "technology": "ethernet",
+          "role": "lan-bridge",
+          "bandOrTransport": "1x Gigabit Ethernet",
+          "bridgesToRefs": [
+            "radio:fritz1260-powerline"
+          ],
+          "evidenceState": "documented",
+          "evidenceRefs": [
+            "evidence:issue39-vendor-survey"
+          ],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "radio:fritz1260-wifi",
+          "technology": "wifi",
+          "role": "access-point",
+          "bandOrTransport": "dual-band Wi-Fi 5; 2.4 GHz up to 400 Mbit/s; 5 GHz up to 866 Mbit/s",
+          "bridgesToRefs": [
+            "radio:fritz1260-powerline"
+          ],
+          "evidenceState": "documented",
+          "evidenceRefs": [
+            "evidence:issue39-vendor-survey"
+          ],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "networkBehavior": {
+        "addressing": {
+          "mode": "unknown",
+          "fallback": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "dns": {
+          "routerProvidedRespected": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          },
+          "encryptedDns": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          },
+          "hardCodedResolver": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          },
+          "directIpBypass": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          }
+        },
+        "ipv6": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "timeSource": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "discovery": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "cloudDependency": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "sideChannels": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "tls": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "destinationClassFingerprints": [],
+        "evidenceRefs": [],
+        "drift": {
+          "status": "unknown",
+          "revalidationRequired": false,
+          "reasonCode": "NETWORK_BEHAVIOR_NOT_CHARACTERIZED",
+          "priorFingerprint": null,
+          "currentFingerprint": null
+        }
+      },
+      "drift": {
+        "status": "unknown",
+        "revalidationRequired": false,
+        "reasonCode": "CONTROL_AND_NETWORK_BEHAVIOR_UNVERIFIED",
+        "priorFingerprint": null,
+        "currentFingerprint": null
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence:issue38-vendor-survey",
+      "kind": "manual-observation",
+      "locator": "private-evidence-record:issue-38",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    },
+    {
+      "id": "evidence:issue39-vendor-survey",
+      "kind": "manual-observation",
+      "locator": "private-evidence-record:issue-39",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    }
+  ]
+}
