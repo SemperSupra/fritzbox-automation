@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "ecologyMapId": "ecology:synthetic-smart-device-v1",
+  "capabilityMapId": null,
+  "priorEcologyMapId": null,
+  "devices": [
+    {
+      "deviceRef": "device:synthetic-smart-device",
+      "artifacts": [
+        {
+          "id": "artifact:synthetic-firmware",
+          "kind": "firmware",
+          "authority": "vendor-official",
+          "locator": "fixture://vendor/firmware.bin",
+          "version": "1.2.3",
+          "sourceMetadata": {
+            "byteLength": 4096,
+            "lastModified": "2026-01-15T12:00:00Z"
+          },
+          "acquisition": {
+            "status": "verified",
+            "retrievedAt": "2026-01-16T08:30:00Z",
+            "byteLength": 4096
+          },
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetApplicability": ["synthetic-smart-device"],
+          "license": "fixture-only",
+          "redistribution": "metadata-only",
+          "evidenceState": "documented",
+          "fingerprint": {
+            "algorithm": "sha256",
+            "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope": "firmware-image"
+          },
+          "evidenceRefs": ["evidence:synthetic-fixture"],
+          "drift": {
+            "status": "unchanged",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": {
+              "algorithm": "sha256",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "scope": "firmware-image"
+            }
+          }
+        },
+        {
+          "id": "artifact:synthetic-sdk",
+          "kind": "sdk",
+          "authority": "component-vendor",
+          "locator": "fixture://component-vendor/sdk",
+          "version": "5.0",
+          "sourceMetadata": {
+            "byteLength": 123456,
+            "lastModified": "2026-01-10T10:00:00Z"
+          },
+          "acquisition": {
+            "status": "metadata-only",
+            "retrievedAt": null,
+            "byteLength": null
+          },
+          "sha256": null,
+          "targetApplicability": ["radio:zigbee"],
+          "license": "fixture-only",
+          "redistribution": "metadata-only",
+          "evidenceState": "documented",
+          "fingerprint": null,
+          "evidenceRefs": ["evidence:synthetic-fixture"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "components": [
+        {
+          "id": "component:synthetic-zigbee-stack",
+          "kind": "protocol-stack",
+          "name": "Synthetic Zigbee Stack",
+          "vendor": "Example Component Vendor",
+          "version": "5.0",
+          "implementationClass": "upstream",
+          "dependsOn": [],
+          "artifactRefs": ["artifact:synthetic-sdk"],
+          "capabilityRefs": ["surface:synthetic-zigbee-state", "actuator:synthetic-zigbee-control"],
+          "evidenceState": "documented",
+          "evidenceRefs": ["evidence:synthetic-fixture"],
+          "drift": {
+            "status": "unchanged",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "component:synthetic-cloud-client",
+          "kind": "cloud-client",
+          "name": "Synthetic Vendor Cloud Client",
+          "vendor": "Example Vendor",
+          "version": "1.2.3",
+          "implementationClass": "vendor-custom",
+          "dependsOn": [],
+          "artifactRefs": ["artifact:synthetic-firmware"],
+          "capabilityRefs": ["surface:synthetic-cloud-status"],
+          "evidenceState": "observed",
+          "evidenceRefs": ["evidence:synthetic-fixture"],
+          "drift": {
+            "status": "unchanged",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "ecosystems": [
+        {
+          "id": "ecosystem:synthetic-smartthings",
+          "ecosystem": "SmartThings",
+          "role": "accessory",
+          "locality": "hybrid",
+          "onboarding": "fixture-example",
+          "trustRelationship": "fixture-example",
+          "dependsOnDeviceRefs": [],
+          "radioProtocolRefs": ["radio:zigbee"],
+          "capabilityRefs": ["actuator:synthetic-zigbee-control"],
+          "evidenceState": "documented",
+          "evidenceRefs": ["evidence:synthetic-fixture"],
+          "drift": {
+            "status": "unchanged",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "ecosystem:synthetic-alexa",
+          "ecosystem": "Alexa",
+          "role": "cloud-client",
+          "locality": "cloud",
+          "onboarding": "fixture-example",
+          "trustRelationship": "fixture-example",
+          "dependsOnDeviceRefs": [],
+          "radioProtocolRefs": ["radio:wifi"],
+          "capabilityRefs": ["surface:synthetic-cloud-status"],
+          "evidenceState": "advertised",
+          "evidenceRefs": ["evidence:synthetic-fixture"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "radiosAndProtocols": [
+        {
+          "id": "radio:wifi",
+          "technology": "wifi",
+          "role": "station",
+          "bandOrTransport": "2.4GHz",
+          "bridgesToRefs": [],
+          "evidenceState": "observed",
+          "evidenceRefs": ["evidence:synthetic-fixture"],
+          "drift": {
+            "status": "unchanged",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "radio:powerline",
+          "technology": "powerline",
+          "role": "data-plane-bridge",
+          "bandOrTransport": "HomePlug AV; up to 1.2 Gbit/s; 2x2 MIMO",
+          "bridgesToRefs": ["radio:wifi"],
+          "evidenceState": "documented",
+          "evidenceRefs": ["evidence:synthetic-fixture"],
+          "drift": {
+            "status": "unchanged",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "radio:zigbee",
+          "technology": "zigbee",
+          "role": "end-device",
+          "bandOrTransport": "2.4GHz",
+          "bridgesToRefs": ["ecosystem:synthetic-smartthings"],
+          "evidenceState": "documented",
+          "evidenceRefs": ["evidence:synthetic-fixture"],
+          "drift": {
+            "status": "unchanged",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "networkBehavior": {
+        "addressing": {
+          "mode": "dhcp",
+          "fallback": null,
+          "evidenceState": "observed",
+          "evidenceRefs": ["evidence:synthetic-fixture"]
+        },
+        "dns": {
+          "routerProvidedRespected": {
+            "state": "no",
+            "detail": "synthetic fixture demonstrates a device that bypasses router-provided DNS",
+            "evidenceState": "characterized",
+            "evidenceRefs": ["evidence:synthetic-fixture"]
+          },
+          "encryptedDns": {
+            "state": "yes",
+            "detail": "synthetic fixture only",
+            "evidenceState": "characterized",
+            "evidenceRefs": ["evidence:synthetic-fixture"]
+          },
+          "hardCodedResolver": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": ["evidence:synthetic-fixture"]
+          },
+          "directIpBypass": {
+            "state": "mixed",
+            "detail": "synthetic fixture only",
+            "evidenceState": "observed",
+            "evidenceRefs": ["evidence:synthetic-fixture"]
+          }
+        },
+        "ipv6": {
+          "state": "yes",
+          "detail": null,
+          "evidenceState": "observed",
+          "evidenceRefs": ["evidence:synthetic-fixture"]
+        },
+        "timeSource": {
+          "state": "yes",
+          "detail": "uses an external time service in the synthetic fixture",
+          "evidenceState": "observed",
+          "evidenceRefs": ["evidence:synthetic-fixture"]
+        },
+        "discovery": {
+          "state": "yes",
+          "detail": "synthetic local discovery behavior",
+          "evidenceState": "observed",
+          "evidenceRefs": ["evidence:synthetic-fixture"]
+        },
+        "cloudDependency": {
+          "state": "conditional",
+          "detail": "local state remains readable but some control requires cloud in this synthetic fixture",
+          "evidenceState": "characterized",
+          "evidenceRefs": ["evidence:synthetic-fixture"]
+        },
+        "sideChannels": {
+          "state": "yes",
+          "detail": "synthetic fixture demonstrates alternate encrypted DNS/direct-IP behavior",
+          "evidenceState": "characterized",
+          "evidenceRefs": ["evidence:synthetic-fixture"]
+        },
+        "tls": {
+          "state": "yes",
+          "detail": null,
+          "evidenceState": "observed",
+          "evidenceRefs": ["evidence:synthetic-fixture"]
+        },
+        "destinationClassFingerprints": [],
+        "evidenceRefs": ["evidence:synthetic-fixture"],
+        "drift": {
+          "status": "unchanged",
+          "revalidationRequired": false,
+          "reasonCode": null,
+          "priorFingerprint": null,
+          "currentFingerprint": null
+        }
+      },
+      "drift": {
+        "status": "unchanged",
+        "revalidationRequired": false,
+        "reasonCode": null,
+        "priorFingerprint": null,
+        "currentFingerprint": null
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence:synthetic-fixture",
+      "kind": "fixture",
+      "locator": "fixtures/discovery-map/synthetic-device-ecology.json",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    }
+  ]
+}
