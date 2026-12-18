@@ -1,0 +1,574 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SemperSupra/fritzbox-automation/schemas/device-ecology.schema.json",
+  "title": "Device ecology, implementation lineage, and network behavior map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "ecologyMapId", "devices", "evidence"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "ecologyMapId": { "$ref": "#/$defs/stableId" },
+    "capabilityMapId": {
+      "anyOf": [
+        { "$ref": "#/$defs/stableId" },
+        { "type": "null" }
+      ]
+    },
+    "priorEcologyMapId": {
+      "anyOf": [
+        { "$ref": "#/$defs/stableId" },
+        { "type": "null" }
+      ]
+    },
+    "devices": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/deviceEcology" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidenceRef" }
+    }
+  },
+  "$defs": {
+    "stableId": {
+      "type": "string",
+      "minLength": 3,
+      "pattern": "^[a-z0-9][a-z0-9._:-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidenceState": {
+      "enum": [
+        "advertised",
+        "documented",
+        "observed",
+        "characterized",
+        "verified",
+        "inferred",
+        "hypothesis",
+        "drifted",
+        "retired",
+        "unsupported"
+      ]
+    },
+    "driftStatus": {
+      "enum": [
+        "unknown",
+        "unchanged",
+        "added",
+        "removed",
+        "changed",
+        "drifted",
+        "revalidation-required"
+      ]
+    },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "value", "scope"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "value": { "$ref": "#/$defs/sha256" },
+        "scope": { "type": "string", "minLength": 1 }
+      }
+    },
+    "drift": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "revalidationRequired"],
+      "properties": {
+        "status": { "$ref": "#/$defs/driftStatus" },
+        "revalidationRequired": { "type": "boolean" },
+        "reasonCode": { "type": ["string", "null"] },
+        "priorFingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        },
+        "currentFingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "artifactResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "authority",
+        "locator",
+        "evidenceState",
+        "redistribution",
+        "evidenceRefs",
+        "drift"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "kind": {
+          "enum": [
+            "firmware",
+            "recovery-image",
+            "osp-source",
+            "sdk",
+            "bsp",
+            "developer-doc",
+            "api-doc",
+            "protocol-doc",
+            "schema",
+            "web-assets",
+            "mobile-app",
+            "desktop-app",
+            "cloud-doc",
+            "certification-filing",
+            "datasheet",
+            "standards-document",
+            "source-code",
+            "community-research",
+            "private-capture",
+            "other"
+          ]
+        },
+        "authority": {
+          "enum": ["vendor-official", "component-vendor", "standards-body", "upstream", "community", "private-local"]
+        },
+        "locator": { "type": "string", "minLength": 1 },
+        "version": { "type": ["string", "null"] },
+        "sourceMetadata": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "byteLength": { "type": ["integer", "null"], "minimum": 0 },
+            "lastModified": { "type": ["string", "null"], "format": "date-time" }
+          }
+        },
+        "acquisition": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["status", "retrievedAt", "byteLength"],
+          "properties": {
+            "status": {
+              "enum": ["not-acquired", "metadata-only", "acquired", "verified"]
+            },
+            "retrievedAt": { "type": ["string", "null"], "format": "date-time" },
+            "byteLength": { "type": ["integer", "null"], "minimum": 0 }
+          }
+        },
+        "sha256": {
+          "anyOf": [
+            { "$ref": "#/$defs/sha256" },
+            { "type": "null" }
+          ]
+        },
+        "targetApplicability": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "license": { "type": ["string", "null"] },
+        "redistribution": {
+          "enum": ["public-ok", "private-only", "metadata-only", "unknown"]
+        },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "fingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "acquisition": {
+                "type": "object",
+                "properties": { "status": { "const": "verified" } },
+                "required": ["status"]
+              }
+            },
+            "required": ["acquisition"]
+          },
+          "then": {
+            "properties": {
+              "sha256": { "$ref": "#/$defs/sha256" },
+              "acquisition": {
+                "type": "object",
+                "properties": {
+                  "retrievedAt": { "type": "string", "format": "date-time" },
+                  "byteLength": { "type": "integer", "minimum": 0 }
+                },
+                "required": ["status", "retrievedAt", "byteLength"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "acquisition": {
+                "type": "object",
+                "properties": { "status": { "const": "acquired" } },
+                "required": ["status"]
+              }
+            },
+            "required": ["acquisition"]
+          },
+          "then": {
+            "properties": {
+              "acquisition": {
+                "type": "object",
+                "properties": {
+                  "retrievedAt": { "type": "string", "format": "date-time" },
+                  "byteLength": { "type": "integer", "minimum": 0 }
+                },
+                "required": ["status", "retrievedAt", "byteLength"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "acquisition": {
+                "type": "object",
+                "properties": {
+                  "status": { "enum": ["not-acquired", "metadata-only"] }
+                },
+                "required": ["status"]
+              }
+            },
+            "required": ["acquisition"]
+          },
+          "then": {
+            "properties": {
+              "acquisition": {
+                "type": "object",
+                "properties": {
+                  "retrievedAt": { "type": "null" },
+                  "byteLength": { "type": "null" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "implementationClass",
+        "evidenceState",
+        "evidenceRefs",
+        "drift"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "kind": {
+          "enum": [
+            "soc",
+            "mcu",
+            "radio",
+            "switch-phy",
+            "bridge",
+            "bootloader",
+            "kernel",
+            "rtos",
+            "base-os",
+            "filesystem",
+            "sdk-bsp",
+            "driver",
+            "protocol-stack",
+            "open-source-package",
+            "middleware",
+            "message-bus",
+            "vendor-daemon",
+            "web-ui",
+            "local-api",
+            "cloud-client",
+            "companion-app-layer",
+            "secure-element",
+            "hardware-bus",
+            "other"
+          ]
+        },
+        "name": { "type": ["string", "null"] },
+        "vendor": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] },
+        "implementationClass": {
+          "enum": ["standard", "upstream", "vendor-integrated", "vendor-custom", "unknown"]
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "artifactRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "capabilityRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "ecosystemParticipation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ecosystem",
+        "role",
+        "locality",
+        "evidenceState",
+        "evidenceRefs",
+        "drift"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "ecosystem": { "type": "string", "minLength": 1 },
+        "role": {
+          "enum": [
+            "controller",
+            "bridge",
+            "gateway",
+            "accessory",
+            "managed-endpoint",
+            "cloud-client",
+            "broker-client",
+            "peer",
+            "standalone",
+            "unknown"
+          ]
+        },
+        "locality": { "enum": ["local", "cloud", "hybrid", "unknown"] },
+        "onboarding": { "type": ["string", "null"] },
+        "trustRelationship": { "type": ["string", "null"] },
+        "dependsOnDeviceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "radioProtocolRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "capabilityRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "radioProtocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "technology", "role", "evidenceState", "evidenceRefs", "drift"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "technology": {
+          "enum": [
+            "ethernet",
+            "wifi",
+            "powerline",
+            "zigbee",
+            "thread",
+            "matter",
+            "bluetooth",
+            "ble",
+            "dect",
+            "dect-ule",
+            "han-fun",
+            "z-wave",
+            "sub-ghz-proprietary",
+            "mdns-dns-sd",
+            "ssdp-upnp",
+            "mqtt",
+            "other"
+          ]
+        },
+        "role": { "type": "string", "minLength": 1 },
+        "bandOrTransport": { "type": ["string", "null"] },
+        "bridgesToRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "behaviorObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceState", "evidenceRefs"],
+      "properties": {
+        "state": {
+          "enum": ["yes", "no", "mixed", "conditional", "unknown"]
+        },
+        "detail": { "type": ["string", "null"] },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" }
+        }
+      }
+    },
+    "networkBehavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "addressing",
+        "dns",
+        "ipv6",
+        "discovery",
+        "cloudDependency",
+        "sideChannels",
+        "tls",
+        "evidenceRefs",
+        "drift"
+      ],
+      "properties": {
+        "addressing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "evidenceState", "evidenceRefs"],
+          "properties": {
+            "mode": { "enum": ["dhcp", "static", "self-assigned", "mixed", "unknown"] },
+            "fallback": { "type": ["string", "null"] },
+            "evidenceState": { "$ref": "#/$defs/evidenceState" },
+            "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/stableId" } }
+          }
+        },
+        "dns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["routerProvidedRespected", "encryptedDns", "hardCodedResolver", "directIpBypass"],
+          "properties": {
+            "routerProvidedRespected": { "$ref": "#/$defs/behaviorObservation" },
+            "encryptedDns": { "$ref": "#/$defs/behaviorObservation" },
+            "hardCodedResolver": { "$ref": "#/$defs/behaviorObservation" },
+            "directIpBypass": { "$ref": "#/$defs/behaviorObservation" }
+          }
+        },
+        "ipv6": { "$ref": "#/$defs/behaviorObservation" },
+        "timeSource": { "$ref": "#/$defs/behaviorObservation" },
+        "discovery": { "$ref": "#/$defs/behaviorObservation" },
+        "cloudDependency": { "$ref": "#/$defs/behaviorObservation" },
+        "sideChannels": { "$ref": "#/$defs/behaviorObservation" },
+        "tls": { "$ref": "#/$defs/behaviorObservation" },
+        "destinationClassFingerprints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fingerprint" },
+          "default": []
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "deviceEcology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deviceRef",
+        "artifacts",
+        "components",
+        "ecosystems",
+        "radiosAndProtocols",
+        "networkBehavior",
+        "drift"
+      ],
+      "properties": {
+        "deviceRef": { "$ref": "#/$defs/stableId" },
+        "artifacts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artifactResource" }
+        },
+        "components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/component" }
+        },
+        "ecosystems": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ecosystemParticipation" }
+        },
+        "radiosAndProtocols": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/radioProtocol" }
+        },
+        "networkBehavior": { "$ref": "#/$defs/networkBehavior" },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "locator", "sensitiveValuesIncluded"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "kind": {
+          "enum": [
+            "synthetic-report",
+            "build-record",
+            "firmware-static",
+            "official-doc",
+            "sdk",
+            "standards-doc",
+            "app-analysis",
+            "component-doc",
+            "community",
+            "private-capture",
+            "fixture",
+            "manual-observation"
+          ]
+        },
+        "locator": { "type": "string", "minLength": 1 },
+        "sha256": {
+          "anyOf": [
+            { "$ref": "#/$defs/sha256" },
+            { "type": "null" }
+          ]
+        },
+        "sourceRevision": { "type": ["string", "null"] },
+        "sensitiveValuesIncluded": { "const": false }
+      }
+    }
+  }
+}
