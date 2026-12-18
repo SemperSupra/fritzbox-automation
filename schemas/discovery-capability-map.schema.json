@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SemperSupra/fritzbox-automation/schemas/discovery-capability-map.schema.json",
+  "title": "FRITZ environment discovery and capability map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "mapId",
+    "observation",
+    "devices",
+    "evidence"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "mapId": { "$ref": "#/$defs/stableId" },
+    "priorMapId": {
+      "anyOf": [
+        { "$ref": "#/$defs/stableId" },
+        { "type": "null" }
+      ]
+    },
+    "observation": { "$ref": "#/$defs/observation" },
+    "devices": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/device" }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/diagnostic" },
+      "default": []
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidenceRef" }
+    }
+  },
+  "$defs": {
+    "stableId": {
+      "type": "string",
+      "minLength": 3,
+      "pattern": "^[a-z0-9][a-z0-9._:-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidenceState": {
+      "enum": [
+        "advertised",
+        "observed",
+        "characterized",
+        "verified-read",
+        "verified-actuator",
+        "drifted",
+        "retired",
+        "unsupported"
+      ]
+    },
+    "mutationAuthorization": {
+      "enum": [
+        "disabled",
+        "inspect-plan-only",
+        "revalidation-required",
+        "enabled-by-policy"
+      ]
+    },
+    "driftStatus": {
+      "enum": [
+        "unknown",
+        "unchanged",
+        "added",
+        "removed",
+        "changed",
+        "drifted",
+        "revalidation-required"
+      ]
+    },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "value", "scope"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "value": { "$ref": "#/$defs/sha256" },
+        "scope": { "type": "string", "minLength": 1 }
+      }
+    },
+    "targetBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manufacturer", "model"],
+      "properties": {
+        "manufacturer": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "hardwareRevision": { "type": ["string", "null"] },
+        "hardwareSubRevision": { "type": ["string", "null"] },
+        "observedSoftwareVersion": { "type": ["string", "null"] },
+        "softwareVersionSource": { "type": ["string", "null"] },
+        "softwareVersionClassification": {
+          "enum": [
+            "unresolved",
+            "semantic-release",
+            "exact-device-version",
+            "component-firmware",
+            "other",
+            null
+          ]
+        },
+        "semanticSoftwareVersion": { "type": ["string", "null"] },
+        "exactSoftwareVersion": { "type": ["string", "null"] },
+        "role": { "type": ["string", "null"] },
+        "region": { "type": ["string", "null"] },
+        "oem": { "type": ["string", "null"] }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observationId",
+        "sourceRepository",
+        "sourceRevision",
+        "readOnly",
+        "tooling"
+      ],
+      "properties": {
+        "observationId": { "$ref": "#/$defs/stableId" },
+        "sourceRepository": { "type": "string", "minLength": 1 },
+        "sourceRevision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "correlationId": { "type": ["string", "null"] },
+        "readOnly": { "const": true },
+        "tooling": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "environmentFingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "authDomain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "mechanism", "secretMaterialIncluded"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "mechanism": { "type": "string", "minLength": 1 },
+        "transportRef": { "type": ["string", "null"] },
+        "secretMaterialIncluded": { "const": false },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        }
+      }
+    },
+    "transport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "protocol", "evidenceState", "sensitiveValuesIncluded"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "protocol": {
+          "enum": [
+            "http",
+            "https",
+            "tr064",
+            "upnp",
+            "aha",
+            "mdns",
+            "ssdp",
+            "mesh-gateway",
+            "other"
+          ]
+        },
+        "port": { "type": ["integer", "null"], "minimum": 1, "maximum": 65535 },
+        "addressIdentityHash": {
+          "anyOf": [
+            { "$ref": "#/$defs/sha256" },
+            { "type": "null" }
+          ]
+        },
+        "authDomainRef": { "type": ["string", "null"] },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "fingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        },
+        "sensitiveValuesIncluded": { "const": false },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol"],
+      "properties": {
+        "protocol": { "type": "string", "minLength": 1 },
+        "method": { "type": ["string", "null"] },
+        "service": { "type": ["string", "null"] },
+        "action": { "type": ["string", "null"] },
+        "path": { "type": ["string", "null"] },
+        "operationId": { "type": ["string", "null"] }
+      }
+    },
+    "readSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operation",
+        "evidenceState",
+        "available",
+        "sensitivity",
+        "sensitiveValuesIncluded",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "operation": { "$ref": "#/$defs/operation" },
+        "authDomainRef": { "type": ["string", "null"] },
+        "available": { "type": "boolean" },
+        "sensitivity": {
+          "enum": ["public", "private", "sensitive", "secret"]
+        },
+        "responseSchemaFingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "sensitiveValuesIncluded": { "const": false },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "candidateActuator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operation",
+        "evidenceState",
+        "uiClass",
+        "dangerous",
+        "mutationAuthorization",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "operation": { "$ref": "#/$defs/operation" },
+        "stateVariableRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "parameterSchemaRef": { "type": ["string", "null"] },
+        "nativeUiProjectionRef": { "type": ["string", "null"] },
+        "verificationSurfaceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "rollbackCandidateRef": { "type": ["string", "null"] },
+        "uiClass": {
+          "enum": ["native", "advanced", "experimental", "unsupported"]
+        },
+        "dangerous": {
+          "type": ["boolean", "null"],
+          "description": "null means coupling risk has not yet been characterized; never interpret null as safe"
+        },
+        "couplingStatus": {
+          "enum": ["unknown", "none-observed", "read-dependency", "constrains", "implicit-mutation", "reset-default", "persistence-reload", "unsupported"]
+        },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "mutationAuthorization": { "$ref": "#/$defs/mutationAuthorization" },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "verifiedTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "stateMachineRef",
+        "actuatorRef",
+        "evidenceState",
+        "mutationAuthorization",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "stateMachineRef": { "type": "string", "minLength": 1 },
+        "actuatorRef": { "$ref": "#/$defs/stableId" },
+        "verificationSurfaceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "rollbackVerified": { "type": "boolean" },
+        "evidenceState": { "const": "verified-actuator" },
+        "mutationAuthorization": { "$ref": "#/$defs/mutationAuthorization" },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "readSurfaces",
+        "candidateActuators",
+        "verifiedTransitions",
+        "diagnostics",
+        "drift"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "kind": { "type": "string", "minLength": 1 },
+        "stateVariableRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "nativeUiProjectionRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "readSurfaces": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/readSurface" }
+        },
+        "candidateActuators": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/candidateActuator" }
+        },
+        "verifiedTransitions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/verifiedTransition" }
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/diagnostic" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "identity",
+        "identityEvidenceState",
+        "authDomains",
+        "transports",
+        "resources",
+        "diagnostics",
+        "drift"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "identity": { "$ref": "#/$defs/targetBinding" },
+        "identityEvidenceState": { "$ref": "#/$defs/evidenceState" },
+        "identityScope": {
+          "enum": ["durable", "snapshot"]
+        },
+        "identityFingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        },
+        "snapshotIdentityFingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        },
+        "authDomains": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/authDomain" }
+        },
+        "transports": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/transport" }
+        },
+        "resources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/resource" }
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/diagnostic" }
+        },
+        "drift": { "$ref": "#/$defs/drift" }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "code",
+        "layer",
+        "severity",
+        "summary",
+        "sensitiveValuesIncluded",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_:-]+$"
+        },
+        "layer": {
+          "enum": [
+            "tooling",
+            "transport",
+            "identity",
+            "authentication",
+            "read-surface",
+            "schema",
+            "state-binding",
+            "native-ui",
+            "mesh",
+            "actuator",
+            "verification",
+            "persistence",
+            "policy"
+          ]
+        },
+        "severity": {
+          "enum": ["info", "warning", "error", "blocker"]
+        },
+        "summary": { "type": "string", "minLength": 1 },
+        "affectedRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "default": []
+        },
+        "sensitiveValuesIncluded": { "const": false },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" }
+        }
+      }
+    },
+    "drift": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "revalidationRequired"],
+      "properties": {
+        "status": { "$ref": "#/$defs/driftStatus" },
+        "priorFingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        },
+        "currentFingerprint": {
+          "anyOf": [
+            { "$ref": "#/$defs/fingerprint" },
+            { "type": "null" }
+          ]
+        },
+        "revalidationRequired": { "type": "boolean" },
+        "reasonCode": { "type": ["string", "null"] }
+      }
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "locator",
+        "target",
+        "sensitiveValuesIncluded"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "kind": {
+          "enum": [
+            "synthetic-report",
+            "build-record",
+            "firmware-static",
+            "official-doc",
+            "community",
+            "fixture",
+            "manual-observation"
+          ]
+        },
+        "locator": { "type": "string", "minLength": 1 },
+        "sha256": {
+          "anyOf": [
+            { "$ref": "#/$defs/sha256" },
+            { "type": "null" }
+          ]
+        },
+        "sourceRevision": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "target": { "$ref": "#/$defs/targetBinding" },
+        "sensitiveValuesIncluded": { "const": false }
+      }
+    }
+  }
+}

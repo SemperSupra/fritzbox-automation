@@ -1,0 +1,39 @@
+# FRITZ RDTE — sanitized public test surface
+# Runs ONLY the sanitized discovery suite projected from the private
+# development repo. Stdlib-only: no pip installs, no secrets. The one
+# network fetch is AVM's official Mesh v8.7 schema, pinned by SHA-256
+# and downloaded at CI time (the raw schema file is never committed).
+name: fritz-rdte
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch official Mesh v8.7 schema (URL + SHA-256 pin, never committed)
+        run: |
+          curl -fsSL "https://fritz.support/resources/Mesh-Topology_Schema_v8.7.json" \
+            -o schemas/mesh-topology-v8.7.official.json
+          echo "5fac0c1b89af1d3ee89de24a73953d0c34e42c228a7974d80f53ce5eafdbb934  schemas/mesh-topology-v8.7.official.json" | sha256sum -c -
+          python -c "import json; d=json.load(open('schemas/mesh-topology-v8.7.official.json')); assert d['properties']['schema_version']['enum']==['8.7']"
+      - name: Sanitization guard (fail if private markers reappear)
+        run: |
+          if grep -RInE "fritzbox-automation-private|fritz-local-i20|FRITZ-LOCAL-I20" \
+              tests scripts schemas fixtures; then
+            echo "Private-repo markers found in the public tree" >&2; exit 1
+          fi
+      - name: Discovery suite (normal mode)
+        run: python -B -m unittest discover -s tests/discovery -p 'test_*.py'
+      - name: Discovery suite (optimized mode)
+        run: python -B -O -m unittest discover -s tests/discovery -p 'test_*.py'

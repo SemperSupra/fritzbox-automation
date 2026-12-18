@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 1,
+  "mapId": "map:issue20-pass-94cf27a5",
+  "priorMapId": null,
+  "observation": {
+    "observationId": "observation:issue20-pass-94cf27a5",
+    "sourceRepository": "SemperSupra/fritzbox-automation",
+    "sourceRevision": "94cf27a5ffe6bd20859fc6acd61278b7009981c3",
+    "correlationId": "FRITZ-SYNTHETIC-I20-94CF27A5-20260101T000000Z-0000",
+    "readOnly": true,
+    "tooling": {
+      "python": "3.12.10",
+      "fritzconnection": "1.15.1",
+      "requests": "2.34.2"
+    },
+    "environmentFingerprint": null
+  },
+  "devices": [
+    {
+      "id": "device:fritzbox-master",
+      "identity": {
+        "manufacturer": "AVM",
+        "model": "FRITZ!Box 7590",
+        "hardwareRevision": null,
+        "hardwareSubRevision": null,
+        "semanticSoftwareVersion": "8.25",
+        "exactSoftwareVersion": "154.08.25",
+        "role": "mesh-master",
+        "region": null,
+        "oem": null
+      },
+      "identityEvidenceState": "verified-read",
+      "identityFingerprint": null,
+      "authDomains": [
+        {
+          "id": "auth:tr064",
+          "mechanism": "TR-064 HTTP Digest",
+          "transportRef": "transport:tr064-http",
+          "secretMaterialIncluded": false,
+          "evidenceState": "verified-read",
+          "evidenceRefs": ["evidence:synthetic-issue20-pass"]
+        },
+        {
+          "id": "auth:web-ui",
+          "mechanism": "AVM login_sid.lua PBKDF2-v2 session",
+          "transportRef": "transport:web-http",
+          "secretMaterialIncluded": false,
+          "evidenceState": "verified-read",
+          "evidenceRefs": ["evidence:synthetic-issue20-pass"]
+        },
+        {
+          "id": "auth:mesh-path",
+          "mechanism": "AVM TR-064-returned path with ephemeral SID and Digest fallback",
+          "transportRef": "transport:tr064-http",
+          "secretMaterialIncluded": false,
+          "evidenceState": "verified-read",
+          "evidenceRefs": ["evidence:synthetic-issue20-pass"]
+        }
+      ],
+      "transports": [
+        {
+          "id": "transport:web-http",
+          "protocol": "http",
+          "port": 80,
+          "addressIdentityHash": null,
+          "authDomainRef": "auth:web-ui",
+          "evidenceState": "verified-read",
+          "fingerprint": null,
+          "sensitiveValuesIncluded": false,
+          "evidenceRefs": ["evidence:synthetic-issue20-pass"]
+        },
+        {
+          "id": "transport:tr064-http",
+          "protocol": "tr064",
+          "port": 49000,
+          "addressIdentityHash": null,
+          "authDomainRef": "auth:tr064",
+          "evidenceState": "verified-read",
+          "fingerprint": null,
+          "sensitiveValuesIncluded": false,
+          "evidenceRefs": ["evidence:synthetic-issue20-pass"]
+        },
+        {
+          "id": "transport:tr064-https",
+          "protocol": "tr064",
+          "port": 49443,
+          "addressIdentityHash": null,
+          "authDomainRef": "auth:tr064",
+          "evidenceState": "observed",
+          "fingerprint": null,
+          "sensitiveValuesIncluded": false,
+          "evidenceRefs": ["evidence:synthetic-issue20-pass"]
+        }
+      ],
+      "resources": [
+        {
+          "id": "resource:system.identity",
+          "kind": "system-identity",
+          "stateVariableRefs": [],
+          "nativeUiProjectionRefs": [],
+          "readSurfaces": [
+            {
+              "id": "surface:deviceinfo.getinfo",
+              "operation": {
+                "protocol": "tr064",
+                "method": null,
+                "service": "DeviceInfo1",
+                "action": "GetInfo",
+                "path": null,
+                "operationId": "DeviceInfo.GetInfo"
+              },
+              "authDomainRef": "auth:tr064",
+              "available": true,
+              "sensitivity": "private",
+              "responseSchemaFingerprint": null,
+              "evidenceState": "verified-read",
+              "sensitiveValuesIncluded": false,
+              "evidenceRefs": ["evidence:synthetic-issue20-pass"],
+              "drift": {
+                "status": "unchanged",
+                "priorFingerprint": null,
+                "currentFingerprint": null,
+                "revalidationRequired": false,
+                "reasonCode": null
+              }
+            }
+          ],
+          "candidateActuators": [],
+          "verifiedTransitions": [],
+          "diagnostics": [],
+          "drift": {
+            "status": "unchanged",
+            "priorFingerprint": null,
+            "currentFingerprint": null,
+            "revalidationRequired": false,
+            "reasonCode": null
+          }
+        },
+        {
+          "id": "resource:dns.upstream",
+          "kind": "dns-upstream",
+          "stateVariableRefs": [],
+          "nativeUiProjectionRefs": ["ui:dns.native-page"],
+          "readSurfaces": [
+            {
+              "id": "surface:dns.generic-api.read",
+              "operation": {
+                "protocol": "http",
+                "method": "GET",
+                "service": null,
+                "action": null,
+                "path": "/api/v0/generic/dnsserver",
+                "operationId": "dns.generic-api.read"
+              },
+              "authDomainRef": "auth:web-ui",
+              "available": true,
+              "sensitivity": "private",
+              "responseSchemaFingerprint": null,
+              "evidenceState": "verified-read",
+              "sensitiveValuesIncluded": false,
+              "evidenceRefs": ["evidence:synthetic-issue20-pass"],
+              "drift": {
+                "status": "unchanged",
+                "priorFingerprint": null,
+                "currentFingerprint": null,
+                "revalidationRequired": false,
+                "reasonCode": null
+              }
+            },
+            {
+              "id": "surface:dns.native-page.read",
+              "operation": {
+                "protocol": "http",
+                "method": "GET",
+                "service": null,
+                "action": null,
+                "path": "/internet/dnsserver.lua",
+                "operationId": "dns.native-page.read"
+              },
+              "authDomainRef": "auth:web-ui",
+              "available": false,
+              "sensitivity": "private",
+              "responseSchemaFingerprint": null,
+              "evidenceState": "observed",
+              "sensitiveValuesIncluded": false,
+              "evidenceRefs": ["evidence:synthetic-issue20-pass"],
+              "drift": {
+                "status": "changed",
+                "priorFingerprint": null,
+                "currentFingerprint": null,
+                "revalidationRequired": false,
+                "reasonCode": "HTTP_303_NATIVE_PAGE"
+              }
+            }
+          ],
+          "candidateActuators": [
+            {
+              "id": "actuator:dns.native.save",
+              "operation": {
+                "protocol": "avm-web",
+                "method": null,
+                "service": null,
+                "action": null,
+                "path": "/internet/dnsserver.lua",
+                "operationId": "dns.native.save.candidate"
+              },
+              "stateVariableRefs": [],
+              "parameterSchemaRef": null,
+              "nativeUiProjectionRef": "ui:dns.native-page",
+              "verificationSurfaceRefs": ["surface:dns.generic-api.read"],
+              "rollbackCandidateRef": null,
+              "uiClass": "native",
+              "dangerous": null,
+              "couplingStatus": "unknown",
+              "evidenceState": "advertised",
+              "mutationAuthorization": "disabled",
+              "evidenceRefs": ["evidence:dns-static-candidate"],
+              "drift": {
+                "status": "unknown",
+                "priorFingerprint": null,
+                "currentFingerprint": null,
+                "revalidationRequired": true,
+                "reasonCode": "ACTUATOR_NOT_CHARACTERIZED"
+              }
+            }
+          ],
+          "verifiedTransitions": [],
+          "diagnostics": [
+            {
+              "id": "diagnostic:dns-native-page-redirect",
+              "code": "DNS_NATIVE_PAGE_HTTP_303",
+              "layer": "read-surface",
+              "severity": "info",
+              "summary": "The native DNS page redirected while the authenticated generic DNS API remained readable; the API read surface is the verified observation path for this environment.",
+              "affectedRefs": [
+                "surface:dns.native-page.read",
+                "surface:dns.generic-api.read"
+              ],
+              "sensitiveValuesIncluded": false,
+              "evidenceRefs": ["evidence:synthetic-issue20-pass"]
+            }
+          ],
+          "drift": {
+            "status": "unchanged",
+            "priorFingerprint": null,
+            "currentFingerprint": null,
+            "revalidationRequired": false,
+            "reasonCode": null
+          }
+        },
+        {
+          "id": "resource:mesh.topology",
+          "kind": "mesh-topology",
+          "stateVariableRefs": [],
+          "nativeUiProjectionRefs": [],
+          "readSurfaces": [
+            {
+              "id": "surface:mesh.path.read",
+              "operation": {
+                "protocol": "tr064",
+                "method": null,
+                "service": "Hosts1",
+                "action": "X_AVM-DE_GetMeshListPath",
+                "path": null,
+                "operationId": "Hosts.X_AVM-DE_GetMeshListPath"
+              },
+              "authDomainRef": "auth:tr064",
+              "available": true,
+              "sensitivity": "sensitive",
+              "responseSchemaFingerprint": null,
+              "evidenceState": "verified-read",
+              "sensitiveValuesIncluded": false,
+              "evidenceRefs": ["evidence:synthetic-issue20-pass"],
+              "drift": {
+                "status": "unchanged",
+                "priorFingerprint": null,
+                "currentFingerprint": null,
+                "revalidationRequired": false,
+                "reasonCode": null
+              }
+            },
+            {
+              "id": "surface:mesh.document.read",
+              "operation": {
+                "protocol": "http",
+                "method": "GET",
+                "service": null,
+                "action": null,
+                "path": null,
+                "operationId": "mesh.topology.document.read"
+              },
+              "authDomainRef": "auth:mesh-path",
+              "available": true,
+              "sensitivity": "sensitive",
+              "responseSchemaFingerprint": null,
+              "evidenceState": "verified-read",
+              "sensitiveValuesIncluded": false,
+              "evidenceRefs": ["evidence:synthetic-issue20-pass"],
+              "drift": {
+                "status": "unchanged",
+                "priorFingerprint": null,
+                "currentFingerprint": null,
+                "revalidationRequired": false,
+                "reasonCode": null
+              }
+            }
+          ],
+          "candidateActuators": [],
+          "verifiedTransitions": [],
+          "diagnostics": [],
+          "drift": {
+            "status": "unchanged",
+            "priorFingerprint": null,
+            "currentFingerprint": null,
+            "revalidationRequired": false,
+            "reasonCode": null
+          }
+        }
+      ],
+      "diagnostics": [],
+      "drift": {
+        "status": "unchanged",
+        "priorFingerprint": null,
+        "currentFingerprint": null,
+        "revalidationRequired": false,
+        "reasonCode": null
+      }
+    }
+  ],
+  "diagnostics": [],
+  "evidence": [
+    {
+      "id": "evidence:synthetic-issue20-pass",
+      "kind": "synthetic-report",
+      "locator": "evidence/synthetic/fritzbox-readonly-smoke.json",
+      "sha256": "3bf03763a1217b2b6d240d6d05f46a88aa6fb1c288a49b1a828f3df5de3c0226",
+      "sourceRevision": "94cf27a5ffe6bd20859fc6acd61278b7009981c3",
+      "target": {
+        "manufacturer": "AVM",
+        "model": "FRITZ!Box 7590",
+        "hardwareRevision": null,
+        "hardwareSubRevision": null,
+        "semanticSoftwareVersion": "8.25",
+        "exactSoftwareVersion": "154.08.25",
+        "role": "mesh-master",
+        "region": null,
+        "oem": null
+      },
+      "sensitiveValuesIncluded": false
+    },
+    {
+      "id": "evidence:dns-static-candidate",
+      "kind": "firmware-static",
+      "locator": "issue:11 dns/dot static candidate findings",
+      "sha256": null,
+      "sourceRevision": null,
+      "target": {
+        "manufacturer": "AVM",
+        "model": "FRITZ!Box 7590",
+        "hardwareRevision": null,
+        "hardwareSubRevision": null,
+        "semanticSoftwareVersion": "8.25",
+        "exactSoftwareVersion": "154.08.25",
+        "role": "mesh-master",
+        "region": null,
+        "oem": null
+      },
+      "sensitiveValuesIncluded": false
+    }
+  ]
+}

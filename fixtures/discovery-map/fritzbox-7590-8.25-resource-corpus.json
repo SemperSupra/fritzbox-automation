@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 1,
+  "ecologyMapId": "ecology:fritzbox-7590-8.25-resource-corpus",
+  "capabilityMapId": "map:issue20-pass-94cf27a5",
+  "priorEcologyMapId": null,
+  "devices": [
+    {
+      "deviceRef": "device:fritzbox-master",
+      "artifacts": [
+        {
+          "id": "artifact:fritz7590-8.25-firmware",
+          "kind": "firmware",
+          "authority": "vendor-official",
+          "locator": "https://download.avm.de/fritzbox/fritzbox-7590/deutschland/fritz.os/FRITZ.Box_7590-08.25.image",
+          "version": "8.25",
+          "sourceMetadata": {
+            "byteLength": 42393600,
+            "lastModified": "2026-03-26T13:44:00+01:00"
+          },
+          "acquisition": {
+            "status": "metadata-only",
+            "retrievedAt": null,
+            "byteLength": null
+          },
+          "sha256": null,
+          "targetApplicability": ["FRITZ!Box 7590", "FRITZ!OS 8.25"],
+          "license": null,
+          "redistribution": "metadata-only",
+          "evidenceState": "documented",
+          "fingerprint": null,
+          "evidenceRefs": ["evidence:avm-firmware-index-7590-8.25"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": "HASH_NOT_REACQUIRED_IN_ISSUE33",
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "artifact:fritz7590-8.25-recovery",
+          "kind": "recovery-image",
+          "authority": "vendor-official",
+          "locator": "https://download.avm.de/fritzbox/fritzbox-7590/deutschland/recover/FRITZ.Box_7590-08.25.recover.exe",
+          "version": "8.25",
+          "sourceMetadata": {
+            "byteLength": 42782488,
+            "lastModified": "2026-03-26T13:44:00+01:00"
+          },
+          "acquisition": {
+            "status": "metadata-only",
+            "retrievedAt": null,
+            "byteLength": null
+          },
+          "sha256": null,
+          "targetApplicability": ["FRITZ!Box 7590", "FRITZ!OS 8.25"],
+          "license": null,
+          "redistribution": "metadata-only",
+          "evidenceState": "documented",
+          "fingerprint": null,
+          "evidenceRefs": ["evidence:avm-recovery-index-7590-8.25"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": "HASH_NOT_ACQUIRED_IN_ISSUE33",
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "artifact:fritz7590-8.25-osp",
+          "kind": "osp-source",
+          "authority": "vendor-official",
+          "locator": "https://osp.avm.de/fritzbox/fritzbox-7590/source-files-FRITZ.Box_7590-grx5-08.25.tar.gz",
+          "version": "8.25",
+          "sourceMetadata": {
+            "byteLength": 633140613,
+            "lastModified": "2026-03-26T14:58:00+01:00"
+          },
+          "acquisition": {
+            "status": "metadata-only",
+            "retrievedAt": null,
+            "byteLength": null
+          },
+          "sha256": null,
+          "targetApplicability": ["FRITZ!Box 7590", "FRITZ!OS 8.25", "platform marker grx5"],
+          "license": null,
+          "redistribution": "metadata-only",
+          "evidenceState": "documented",
+          "fingerprint": null,
+          "evidenceRefs": ["evidence:avm-osp-index-7590-8.25"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": "HASH_AND_LICENSE_MANIFEST_NOT_ACQUIRED_IN_ISSUE33",
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "artifact:avm-tr064-hosts-v31",
+          "kind": "api-doc",
+          "authority": "vendor-official",
+          "locator": "https://fritz.support/resources/TR-064_Hosts.pdf",
+          "version": "31",
+          "sha256": null,
+          "targetApplicability": ["FRITZ TR-064 Hosts service", "FRITZ!Box 7590 / 8.25 live corroboration"],
+          "license": null,
+          "redistribution": "metadata-only",
+          "evidenceState": "documented",
+          "fingerprint": null,
+          "evidenceRefs": ["evidence:avm-tr064-hosts-v31"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "artifact:avm-tr064-first-steps-v59",
+          "kind": "protocol-doc",
+          "authority": "vendor-official",
+          "locator": "https://fritz.support/resources/TR-064_First_Steps.pdf",
+          "version": "59",
+          "sha256": null,
+          "targetApplicability": ["FRITZ TR-064 control plane"],
+          "license": null,
+          "redistribution": "metadata-only",
+          "evidenceState": "documented",
+          "fingerprint": null,
+          "evidenceRefs": ["evidence:avm-tr064-first-steps-v59"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "artifact:avm-mesh-topology-v4",
+          "kind": "protocol-doc",
+          "authority": "vendor-official",
+          "locator": "https://fritz.support/resources/Mesh-Topology.pdf",
+          "version": "4",
+          "sha256": null,
+          "targetApplicability": ["FRITZ Mesh topology JSON", "FRITZ!OS 8.x schema lineage"],
+          "license": null,
+          "redistribution": "metadata-only",
+          "evidenceState": "documented",
+          "fingerprint": null,
+          "evidenceRefs": ["evidence:avm-mesh-topology-v4"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "artifact:freetz-ng-7590-osp-catalog",
+          "kind": "community-research",
+          "authority": "community",
+          "locator": "https://github.com/Freetz-NG/freetz-ng/blob/master/docs/osp/README.md",
+          "version": null,
+          "sha256": null,
+          "targetApplicability": ["FRITZ!Box 7590 OSP filename/version corroboration"],
+          "license": null,
+          "redistribution": "metadata-only",
+          "evidenceState": "documented",
+          "fingerprint": null,
+          "evidenceRefs": ["evidence:freetz-ng-osp-catalog"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": "CORROBORATING_NOT_AUTHORITATIVE",
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "components": [
+        {
+          "id": "component:platform-grx5",
+          "kind": "sdk-bsp",
+          "name": "AVM grx5 platform marker",
+          "vendor": "AVM",
+          "version": "8.25 artifact lineage",
+          "implementationClass": "unknown",
+          "dependsOn": [],
+          "artifactRefs": ["artifact:fritz7590-8.25-osp"],
+          "capabilityRefs": [],
+          "evidenceState": "documented",
+          "evidenceRefs": ["evidence:avm-osp-index-7590-8.25"],
+          "drift": {
+            "status": "unknown",
+            "revalidationRequired": false,
+            "reasonCode": "PLATFORM_LABEL_ONLY_COMPONENT_BOM_UNRESOLVED",
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "component:avm-tr064-hosts",
+          "kind": "local-api",
+          "name": "AVM TR-064 Hosts service integration",
+          "vendor": "AVM",
+          "version": "Hosts document v31; live FRITZ!OS 8.25",
+          "implementationClass": "vendor-integrated",
+          "dependsOn": [],
+          "artifactRefs": ["artifact:avm-tr064-hosts-v31", "artifact:avm-tr064-first-steps-v59"],
+          "capabilityRefs": ["surface:mesh.path.read"],
+          "evidenceState": "verified",
+          "evidenceRefs": ["evidence:avm-tr064-hosts-v31", "evidence:synthetic-issue20-pass"],
+          "drift": {
+            "status": "unchanged",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        },
+        {
+          "id": "component:avm-mesh-topology",
+          "kind": "protocol-stack",
+          "name": "AVM Mesh topology JSON layer",
+          "vendor": "AVM",
+          "version": "Mesh Topology document v4; live FRITZ!OS 8.25",
+          "implementationClass": "vendor-custom",
+          "dependsOn": ["component:avm-tr064-hosts"],
+          "artifactRefs": ["artifact:avm-mesh-topology-v4"],
+          "capabilityRefs": ["surface:mesh.document.read", "resource:mesh.topology"],
+          "evidenceState": "verified",
+          "evidenceRefs": ["evidence:avm-mesh-topology-v4", "evidence:synthetic-issue20-pass"],
+          "drift": {
+            "status": "unchanged",
+            "revalidationRequired": false,
+            "reasonCode": null,
+            "priorFingerprint": null,
+            "currentFingerprint": null
+          }
+        }
+      ],
+      "ecosystems": [],
+      "radiosAndProtocols": [],
+      "networkBehavior": {
+        "addressing": {
+          "mode": "unknown",
+          "fallback": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "dns": {
+          "routerProvidedRespected": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          },
+          "encryptedDns": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          },
+          "hardCodedResolver": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          },
+          "directIpBypass": {
+            "state": "unknown",
+            "detail": null,
+            "evidenceState": "hypothesis",
+            "evidenceRefs": []
+          }
+        },
+        "ipv6": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "timeSource": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "discovery": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "cloudDependency": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "sideChannels": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "tls": {
+          "state": "unknown",
+          "detail": null,
+          "evidenceState": "hypothesis",
+          "evidenceRefs": []
+        },
+        "destinationClassFingerprints": [],
+        "evidenceRefs": [],
+        "drift": {
+          "status": "unknown",
+          "revalidationRequired": false,
+          "reasonCode": "NETWORK_BEHAVIOR_NOT_CHARACTERIZED_IN_ISSUE33",
+          "priorFingerprint": null,
+          "currentFingerprint": null
+        }
+      },
+      "drift": {
+        "status": "unknown",
+        "revalidationRequired": false,
+        "reasonCode": null,
+        "priorFingerprint": null,
+        "currentFingerprint": null
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence:avm-firmware-index-7590-8.25",
+      "kind": "official-doc",
+      "locator": "https://download.avm.de/fritzbox/fritzbox-7590/deutschland/fritz.os/",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    },
+    {
+      "id": "evidence:avm-recovery-index-7590-8.25",
+      "kind": "official-doc",
+      "locator": "https://download.avm.de/fritzbox/fritzbox-7590/deutschland/recover/",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    },
+    {
+      "id": "evidence:avm-osp-index-7590-8.25",
+      "kind": "official-doc",
+      "locator": "https://osp.avm.de/fritzbox/fritzbox-7590/",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    },
+    {
+      "id": "evidence:avm-tr064-hosts-v31",
+      "kind": "official-doc",
+      "locator": "https://fritz.support/resources/TR-064_Hosts.pdf",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    },
+    {
+      "id": "evidence:avm-tr064-first-steps-v59",
+      "kind": "official-doc",
+      "locator": "https://fritz.support/resources/TR-064_First_Steps.pdf",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    },
+    {
+      "id": "evidence:avm-mesh-topology-v4",
+      "kind": "official-doc",
+      "locator": "https://fritz.support/resources/Mesh-Topology.pdf",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    },
+    {
+      "id": "evidence:freetz-ng-osp-catalog",
+      "kind": "community",
+      "locator": "https://github.com/Freetz-NG/freetz-ng/blob/master/docs/osp/README.md",
+      "sha256": null,
+      "sourceRevision": null,
+      "sensitiveValuesIncluded": false
+    },
+    {
+      "id": "evidence:synthetic-issue20-pass",
+      "kind": "synthetic-report",
+      "locator": "evidence/synthetic/fritzbox-readonly-smoke.json",
+      "sha256": "3bf03763a1217b2b6d240d6d05f46a88aa6fb1c288a49b1a828f3df5de3c0226",
+      "sourceRevision": "94cf27a5ffe6bd20859fc6acd61278b7009981c3",
+      "sensitiveValuesIncluded": false
+    }
+  ]
+}
