@@ -1,0 +1,4 @@
+# AVM's official Mesh v8.7 schema is downloaded and SHA-256-verified at
+# CI time (see .github/workflows/fritz-rdte.yml); the raw file is never
+# committed to this repository.
+schemas/mesh-topology-v8.7.official.json
