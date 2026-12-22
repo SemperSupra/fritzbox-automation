@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SemperSupra/fritzbox-automation/schemas/device-ecology.schema.json",
   "title": "Device ecology, implementation lineage, and network behavior map",
+  "description": "Device ecology map for one or more FRITZ!Box-class devices: implementation lineage (artifacts and components), ecosystem participation, radios and protocols, and observed network behavior. Every claim carries an evidence state, evidence references, and drift tracking against prior maps. Sensitive values are never included.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "ecologyMapId", "devices", "evidence"],
@@ -31,15 +32,24 @@
   },
   "$defs": {
     "stableId": {
+      "description": "Stable, human-readable identifier used to cross-reference entries within and between maps. Lowercase slug form, optionally namespaced with a prefix such as 'device:' or 'evidence:'.",
+      "examples": [
+        "ecology:synthetic-smart-device-v1"
+      ],
       "type": "string",
       "minLength": 3,
       "pattern": "^[a-z0-9][a-z0-9._:-]*$"
     },
     "sha256": {
+      "description": "Lowercase hexadecimal SHA-256 digest (64 characters).",
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
     },
     "evidenceState": {
+      "description": "How strongly a claim is supported: advertised (the vendor claims it), documented, observed on a live target, characterized, verified, inferred, hypothesis, drifted (no longer matches observation), retired, or unsupported.",
+      "examples": [
+        "observed"
+      ],
       "enum": [
         "advertised",
         "documented",
@@ -54,6 +64,10 @@
       ]
     },
     "driftStatus": {
+      "description": "Comparison state of an entry against the prior map or fingerprint: unknown, unchanged, added, removed, changed, drifted, or revalidation-required.",
+      "examples": [
+        "unchanged"
+      ],
       "enum": [
         "unknown",
         "unchanged",
@@ -65,6 +79,7 @@
       ]
     },
     "fingerprint": {
+      "description": "Content fingerprint of an entry or artifact: the hash algorithm (always sha256), the digest value, and a scope string naming what was hashed.",
       "type": "object",
       "additionalProperties": false,
       "required": ["algorithm", "value", "scope"],
@@ -75,6 +90,16 @@
       }
     },
     "drift": {
+      "description": "Drift record for an entry: its drift status, whether revalidation is required, an optional reason code, and the prior and current fingerprints when available.",
+      "examples": [
+        {
+          "status": "unchanged",
+          "revalidationRequired": false,
+          "reasonCode": null,
+          "priorFingerprint": null,
+          "currentFingerprint": null
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": ["status", "revalidationRequired"],
@@ -97,6 +122,7 @@
       }
     },
     "artifactResource": {
+      "description": "An external artifact relevant to a device's implementation lineage - firmware, recovery image, source package, SDK/BSP, documentation, schema, app, certification filing, datasheet, or similar - with its authority, redistribution terms, evidence state, and drift.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -266,6 +292,7 @@
       ]
     },
     "component": {
+      "description": "A hardware or software component of a device (SoC, MCU, radio, switch PHY, bootloader, kernel, RTOS, driver, protocol stack, vendor daemon, web UI, local API, and so on) with its implementation class, evidence state, and drift.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -336,6 +363,7 @@
       }
     },
     "ecosystemParticipation": {
+      "description": "A device's participation in an external ecosystem (for example a smart-home or mesh ecosystem): its role, whether it operates locally, via cloud, or hybrid, plus onboarding, trust, and dependency relationships.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -391,6 +419,7 @@
       }
     },
     "radioProtocol": {
+      "description": "A radio or network protocol a device uses or bridges (Ethernet, Wi-Fi, powerline, DECT, Zigbee, Thread, Matter, Bluetooth, MQTT, discovery protocols, and others), with its role and band or transport detail.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "technology", "role", "evidenceState", "evidenceRefs", "drift"],
@@ -433,6 +462,17 @@
       }
     },
     "behaviorObservation": {
+      "description": "A single observed network-behavior fact with a yes / no / mixed / conditional / unknown state, optional detail, and the evidence supporting it.",
+      "examples": [
+        {
+          "state": "yes",
+          "detail": null,
+          "evidenceState": "observed",
+          "evidenceRefs": [
+            "evidence:synthetic-fixture"
+          ]
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": ["state", "evidenceState", "evidenceRefs"],
@@ -449,6 +489,7 @@
       }
     },
     "networkBehavior": {
+      "description": "A device's observed network behavior profile: addressing, DNS, IPv6, discovery, cloud dependency, side channels, and TLS, each recorded as evidence-backed observations, plus drift.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -504,6 +545,7 @@
       }
     },
     "deviceEcology": {
+      "description": "The full ecology record for one device: its artifacts, components, ecosystem participations, radios and protocols, and network behavior, cross-referenced to a capability-map device via deviceRef, plus drift.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -538,6 +580,17 @@
       }
     },
     "evidenceRef": {
+      "description": "A reference to a piece of evidence backing claims in the map: its kind, locator, and optional SHA-256 and source revision. Sensitive values are never included (sensitiveValuesIncluded is always false).",
+      "examples": [
+        {
+          "id": "evidence:synthetic-fixture",
+          "kind": "fixture",
+          "locator": "fixtures/discovery-map/synthetic-device-ecology.json",
+          "sha256": null,
+          "sourceRevision": null,
+          "sensitiveValuesIncluded": false
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "kind", "locator", "sensitiveValuesIncluded"],
@@ -546,6 +599,7 @@
         "kind": {
           "enum": [
             "synthetic-report",
+            "caller-report",
             "build-record",
             "firmware-static",
             "official-doc",

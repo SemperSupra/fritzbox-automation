@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SemperSupra/fritzbox-automation/schemas/discovery-capability-map.schema.json",
   "title": "FRITZ environment discovery and capability map",
+  "description": "Discovery and capability map for a FRITZ! environment: what was observed on each device - identity, auth domains, transports, resources with read surfaces and candidate actuators, verified transitions, and diagnostics - together with the observation provenance and the evidence backing every claim. Maps are produced by read-only tooling; state change is described only as candidate or policy-authorized transitions. Sensitive values are never included.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -37,15 +38,27 @@
   },
   "$defs": {
     "stableId": {
+      "description": "Stable, human-readable identifier used to cross-reference entries within and between maps. Lowercase slug form, optionally namespaced with a prefix such as 'device:' or 'evidence:'.",
+      "examples": [
+        "map:issue20-pass-94cf27a5"
+      ],
       "type": "string",
       "minLength": 3,
       "pattern": "^[a-z0-9][a-z0-9._:-]*$"
     },
     "sha256": {
+      "description": "Lowercase hexadecimal SHA-256 digest (64 characters).",
+      "examples": [
+        "3bf03763a1217b2b6d240d6d05f46a88aa6fb1c288a49b1a828f3df5de3c0226"
+      ],
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
     },
     "evidenceState": {
+      "description": "How strongly a claim is supported: advertised, observed on the target, characterized, verified-read (read back from the target), verified-actuator (a state change was executed and verified), drifted, retired, or unsupported.",
+      "examples": [
+        "verified-read"
+      ],
       "enum": [
         "advertised",
         "observed",
@@ -58,6 +71,10 @@
       ]
     },
     "mutationAuthorization": {
+      "description": "Whether a candidate or verified transition may be actuated: disabled, inspect-plan-only, revalidation-required, or enabled-by-policy.",
+      "examples": [
+        "disabled"
+      ],
       "enum": [
         "disabled",
         "inspect-plan-only",
@@ -66,6 +83,10 @@
       ]
     },
     "driftStatus": {
+      "description": "Comparison state of an entry against the prior map or fingerprint: unknown, unchanged, added, removed, changed, drifted, or revalidation-required.",
+      "examples": [
+        "unchanged"
+      ],
       "enum": [
         "unknown",
         "unchanged",
@@ -77,6 +98,7 @@
       ]
     },
     "fingerprint": {
+      "description": "Content fingerprint of an entry or artifact: the hash algorithm (always sha256), the digest value, and a scope string naming what was hashed.",
       "type": "object",
       "additionalProperties": false,
       "required": ["algorithm", "value", "scope"],
@@ -87,6 +109,20 @@
       }
     },
     "targetBinding": {
+      "description": "The identity a map entry is bound to: manufacturer and model, optional hardware revisions, and the observed software version in semantic and exact forms, with its classification and source.",
+      "examples": [
+        {
+          "manufacturer": "AVM",
+          "model": "FRITZ!Box 7590",
+          "hardwareRevision": null,
+          "hardwareSubRevision": null,
+          "semanticSoftwareVersion": "8.25",
+          "exactSoftwareVersion": "154.08.25",
+          "role": "mesh-master",
+          "region": null,
+          "oem": null
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": ["manufacturer", "model"],
@@ -115,6 +151,22 @@
       }
     },
     "observation": {
+      "description": "Provenance of the map itself: the observation id, source repository and exact source revision, the tooling used, and confirmation that the observation was read-only (readOnly is always true).",
+      "examples": [
+        {
+          "observationId": "observation:issue20-pass-94cf27a5",
+          "sourceRepository": "SemperSupra/fritzbox-automation",
+          "sourceRevision": "94cf27a5ffe6bd20859fc6acd61278b7009981c3",
+          "correlationId": "FRITZ-SYNTHETIC-I20-94CF27A5-20260101T000000Z-0000",
+          "readOnly": true,
+          "tooling": {
+            "python": "3.12.10",
+            "fritzconnection": "1.15.1",
+            "requests": "2.34.2"
+          },
+          "environmentFingerprint": null
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -146,6 +198,7 @@
       }
     },
     "authDomain": {
+      "description": "An authentication domain of a device (for example the web-UI login): its mechanism, optional transport reference, and evidence. Secret material is never included (secretMaterialIncluded is always false).",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "mechanism", "secretMaterialIncluded"],
@@ -163,6 +216,22 @@
       }
     },
     "transport": {
+      "description": "A network transport a device exposes (HTTP, HTTPS, TR-064, UPnP, AHA, mDNS, SSDP, mesh gateway): port, address identity hash, auth domain, evidence state, and fingerprint. Sensitive values are never included.",
+      "examples": [
+        {
+          "id": "transport:web-http",
+          "protocol": "http",
+          "port": 80,
+          "addressIdentityHash": null,
+          "authDomainRef": "auth:web-ui",
+          "evidenceState": "verified-read",
+          "fingerprint": null,
+          "sensitiveValuesIncluded": false,
+          "evidenceRefs": [
+            "evidence:synthetic-issue20-pass"
+          ]
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "protocol", "evidenceState", "sensitiveValuesIncluded"],
@@ -205,6 +274,17 @@
       }
     },
     "operation": {
+      "description": "A protocol operation: the protocol name plus the method, service, action, path, or operation id that address it (for example a TR-064 service/action pair).",
+      "examples": [
+        {
+          "protocol": "tr064",
+          "method": null,
+          "service": "DeviceInfo1",
+          "action": "GetInfo",
+          "path": null,
+          "operationId": "DeviceInfo.GetInfo"
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": ["protocol"],
@@ -218,6 +298,7 @@
       }
     },
     "readSurface": {
+      "description": "A read endpoint of a resource: the operation that reads it, its availability, sensitivity classification, response-schema fingerprint, and evidence. Sensitive values are never included.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -254,6 +335,7 @@
       }
     },
     "candidateActuator": {
+      "description": "A state-changing operation identified as a candidate actuator: its UI class, whether it is dangerous, the mutation authorization governing it, and references to its state variables, verification surfaces, and rollback candidate. A candidate is descriptive until it becomes a verified transition.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -302,6 +384,7 @@
       }
     },
     "verifiedTransition": {
+      "description": "A state transition that has been executed and verified end-to-end (evidenceState is always verified-actuator), with its state machine, actuator, verification surfaces, rollback status, mutation authorization, and evidence.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -333,6 +416,7 @@
       }
     },
     "resource": {
+      "description": "A functional resource of a device: its read surfaces, candidate actuators, verified transitions, diagnostics, state variables, and drift.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -377,6 +461,7 @@
       }
     },
     "device": {
+      "description": "One observed device: its bound identity and identity evidence state, auth domains, transports, resources, diagnostics, and drift.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -428,6 +513,7 @@
       }
     },
     "diagnostic": {
+      "description": "A finding recorded during discovery: a coded message in a layer (tooling, transport, identity, authentication, read-surface, schema, state-binding, native-ui, mesh, actuator, verification, persistence, policy) with a severity from info to blocker, affected references, and evidence.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -479,6 +565,16 @@
       }
     },
     "drift": {
+      "description": "Drift record for an entry: its drift status, whether revalidation is required, an optional reason code, and the prior and current fingerprints when available.",
+      "examples": [
+        {
+          "status": "unchanged",
+          "priorFingerprint": null,
+          "currentFingerprint": null,
+          "revalidationRequired": false,
+          "reasonCode": null
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": ["status", "revalidationRequired"],
@@ -501,6 +597,28 @@
       }
     },
     "evidenceRef": {
+      "description": "A reference to a piece of evidence backing claims in the map: its kind, locator, optional SHA-256 and source revision, and the target device the evidence describes. Sensitive values are never included (sensitiveValuesIncluded is always false).",
+      "examples": [
+        {
+          "id": "evidence:synthetic-issue20-pass",
+          "kind": "synthetic-report",
+          "locator": "evidence/synthetic/fritzbox-readonly-smoke.json",
+          "sha256": "3bf03763a1217b2b6d240d6d05f46a88aa6fb1c288a49b1a828f3df5de3c0226",
+          "sourceRevision": "94cf27a5ffe6bd20859fc6acd61278b7009981c3",
+          "target": {
+            "manufacturer": "AVM",
+            "model": "FRITZ!Box 7590",
+            "hardwareRevision": null,
+            "hardwareSubRevision": null,
+            "semanticSoftwareVersion": "8.25",
+            "exactSoftwareVersion": "154.08.25",
+            "role": "mesh-master",
+            "region": null,
+            "oem": null
+          },
+          "sensitiveValuesIncluded": false
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -515,6 +633,7 @@
         "kind": {
           "enum": [
             "synthetic-report",
+            "caller-report",
             "build-record",
             "firmware-static",
             "official-doc",

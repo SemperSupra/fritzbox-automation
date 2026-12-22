@@ -585,7 +585,7 @@ def build_map(manifest: dict[str, Any], report: dict[str, Any], report_hash: str
         "evidence": [
             {
                 "id": evidence_id,
-                "kind": "live-report",
+                "kind": "caller-report",
                 "locator": evidence_locator,
                 "sha256": report_hash,
                 "sourceRevision": source_revision,
@@ -597,19 +597,31 @@ def build_map(manifest: dict[str, Any], report: dict[str, Any], report_hash: str
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", required=True, type=pathlib.Path)
-    parser.add_argument("--report", required=True, type=pathlib.Path)
-    parser.add_argument("--output", type=pathlib.Path)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Exit codes: 0 = map written (to stdout, or to --output); "
+        "1 = input or validation error (one-line message on stderr); "
+        "2 = usage error.",
+    )
+    parser.add_argument("--manifest", required=True, type=pathlib.Path,
+                        help="local-smoke manifest JSON (bundle descriptor)")
+    parser.add_argument("--report", required=True, type=pathlib.Path,
+                        help="local-smoke report JSON named by the manifest")
+    parser.add_argument("--output", type=pathlib.Path,
+                        help="write the map JSON to this path instead of stdout")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    manifest = load_json(args.manifest)
-    report = load_json(args.report)
-    report_hash = validate_bundle(manifest, report, args.report)
-    projected = build_map(manifest, report, report_hash)
+    try:
+        manifest = load_json(args.manifest)
+        report = load_json(args.report)
+        report_hash = validate_bundle(manifest, report, args.report)
+        projected = build_map(manifest, report, report_hash)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     rendered = json.dumps(projected, indent=2, sort_keys=False, ensure_ascii=False) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

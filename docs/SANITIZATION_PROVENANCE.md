@@ -42,5 +42,19 @@ review, not bulk copy:
   evidence. It remains private-only; a public variant would require a
   synthetic re-pin, which is a rewrite, not a sanitization.
 
-The discovery suite in this tree passes 109/109 in both normal and
-optimized Python modes, standard library only.
+Re-projection (2026-12-22): this tree was regenerated from the
+integrated private discovery surface after the private integration of
+the schema-custody, caller-report, CLI/DX-corrective, and
+schema-self-description changes. New in this projection: the
+`caller-report` evidence kind (projector outputs for caller-supplied
+reports now validate against the published schemas), the CLI/DX
+correctives (documented `--help` and exit codes, one-line errors), the
+schema self-descriptions (top-level and `$defs` descriptions, plus
+examples sanitized with the same replacement map as the fixtures), the
+evidence-kind regression test, and the README quickstart. The
+projector evidence-kind test was adapted for this tree: its docstring
+and retention assertions describe the public contract
+(`caller-report` + `synthetic-report`).
+
+The discovery suite in this tree passes 121/121 in normal, optimized,
+and site-disabled (`-S`) Python modes, standard library only.

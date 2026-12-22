@@ -269,10 +269,17 @@ def diff_maps(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("old", type=pathlib.Path)
-    parser.add_argument("new", type=pathlib.Path)
-    parser.add_argument("--output", type=pathlib.Path)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Exit codes: 0 = diff written (to stdout, or to --output); "
+        "2 = usage error or invalid/unreadable input. A computed diff of "
+        "differing maps still exits 0; inspect the JSON field "
+        "normalizedEquivalent for equality.",
+    )
+    parser.add_argument("old", type=pathlib.Path, help="baseline discovery map JSON")
+    parser.add_argument("new", type=pathlib.Path, help="updated discovery map JSON")
+    parser.add_argument("--output", type=pathlib.Path,
+                        help="write the diff JSON to this path instead of stdout")
     return parser.parse_args(argv)
 
 
@@ -280,6 +287,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     try:
         result = diff_maps(load_json(args.old), load_json(args.new))
+    except OSError as exc:
+        print(f"Cannot read discovery map input: {exc}", file=sys.stderr)
+        return 2
     except ValueError:
         print("Invalid discovery map input", file=sys.stderr)
         return 2
