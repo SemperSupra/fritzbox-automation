@@ -459,7 +459,7 @@ def build_map(
         "evidence": [
             {
                 "id": evidence_id,
-                "kind": "live-report",
+                "kind": "caller-report",
                 "locator": evidence_locator,
                 "sha256": report_hash,
                 "sourceRevision": source_revision,
@@ -471,29 +471,49 @@ def build_map(
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--report", required=True, type=pathlib.Path)
-    parser.add_argument("--source-repository", default="SemperSupra/fritzbox-automation")
-    parser.add_argument("--source-revision", required=True)
-    parser.add_argument("--evidence-locator", required=True)
-    parser.add_argument("--correlation-id")
-    parser.add_argument("--output", type=pathlib.Path)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Exit codes: 0 = map written (to stdout, or to --output); "
+        "1 = input or validation error (one-line message on stderr); "
+        "2 = usage error.",
+    )
+    parser.add_argument("--report", required=True, type=pathlib.Path,
+                        help="fleet/Mesh inventory report JSON (schema v1 or v2+)")
+    parser.add_argument("--source-repository", default="SemperSupra/fritzbox-automation",
+                        help="repository the evidence is attributed to "
+                        "(default: %(default)s)")
+    parser.add_argument("--source-revision", required=True,
+                        help="full 40-character lowercase Git SHA of the source revision")
+    parser.add_argument("--evidence-locator", required=True,
+                        help="locator of the evidence record this projection cites")
+    parser.add_argument("--correlation-id",
+                        help="correlation ID for the map (default: derived from the report SHA-256)")
+    parser.add_argument("--output", type=pathlib.Path,
+                        help="write the map JSON to this path instead of stdout")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    report = load_json(args.report)
-    report_hash = sha256_file(args.report)
+    try:
+        report = load_json(args.report)
+        report_hash = sha256_file(args.report)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     correlation = args.correlation_id or f"FRITZ-FLEET-{report_hash[:12].upper()}"
-    projected = build_map(
-        report,
-        report_hash=report_hash,
-        source_repository=args.source_repository,
-        source_revision=args.source_revision,
-        evidence_locator=args.evidence_locator,
-        correlation_id=correlation,
-    )
+    try:
+        projected = build_map(
+            report,
+            report_hash=report_hash,
+            source_repository=args.source_repository,
+            source_revision=args.source_revision,
+            evidence_locator=args.evidence_locator,
+            correlation_id=correlation,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     rendered = json.dumps(projected, indent=2, sort_keys=False, ensure_ascii=False) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

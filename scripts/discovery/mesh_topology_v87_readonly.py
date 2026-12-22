@@ -388,7 +388,17 @@ def project(topology: dict, secret: bytes, *, include_report_provenance=False,
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Key handling: the HMAC identity key (32-128 bytes) is read as "
+        "the first line of stdin; it is never accepted as a command-line "
+        "argument or from the environment. Example: printf '%s' "
+        "\"$FRITZ_IDENTITY_KEY\" | python3 mesh_topology_v87_readonly.py "
+        "topology.json evidence.json. The output path is created exclusively "
+        "(mode 0600 on POSIX) and is never overwritten. Validation failures "
+        "raise MeshEvidenceError codes (for example IDENTITY_KEY_REQUIRED, "
+        "INPUT_SIZE). Exit codes: 0 = success, 1 = error, 2 = usage error.",
+    )
     parser.add_argument("topology", type=Path, help="owner-private raw v8.7 topology JSON")
     parser.add_argument("output", type=Path, help="new owner-private evidence JSON path")
     parser.add_argument("--include-report-provenance", action="store_true",
@@ -396,13 +406,19 @@ def main(argv=None) -> int:
     parser.add_argument("--include-observation-coverage", action="store_true",
                         help="opt in to v3 reported-record coverage (includes v2 provenance; not device completeness)")
     args = parser.parse_args(argv)
-    # Same HMAC key must be supplied on stdin for durable MAC matching across runs.
-    # Do not put it in CLI arguments or environment variables.
-    secret = sys.stdin.buffer.readline(130).rstrip(b"\r\n")
     # Read at most the configured budget plus one sentinel byte. Do not rely
     # on a separate stat or load the whole source before enforcing the bound.
+    # The bounded source read happens before the key read so that a missing
+    # or unreadable topology fails immediately instead of blocking on stdin.
     with args.topology.open("rb") as source:
         data = source.read(MAX_BYTES + 1)
+    # Same HMAC key must be supplied on stdin for durable MAC matching across runs.
+    # Do not put it in CLI arguments or environment variables.
+    isatty = getattr(sys.stdin, "isatty", None)
+    if callable(isatty) and isatty():
+        print("mesh_topology_v87_readonly: enter the identity key "
+              "(32-128 bytes), then press Enter:", file=sys.stderr)
+    secret = sys.stdin.buffer.readline(130).rstrip(b"\r\n")
     report = project(load_bytes(data), secret,
                      include_report_provenance=args.include_report_provenance,
                      include_observation_coverage=args.include_observation_coverage)
