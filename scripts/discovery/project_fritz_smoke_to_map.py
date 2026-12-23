@@ -600,7 +600,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=__doc__,
         epilog="Exit codes: 0 = map written (to stdout, or to --output); "
-        "1 = input or validation error (one-line message on stderr); "
+        "1 = input, validation, or output error (one-line message on stderr); "
         "2 = usage error.",
     )
     parser.add_argument("--manifest", required=True, type=pathlib.Path,
@@ -623,11 +623,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     rendered = json.dumps(projected, indent=2, sort_keys=False, ensure_ascii=False) + "\n"
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered, encoding="utf-8")
-    else:
-        sys.stdout.write(rendered)
+    try:
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(rendered, encoding="utf-8")
+        else:
+            sys.stdout.write(rendered)
+    except (OSError, UnicodeError) as exc:
+        print(f"error: cannot write discovery map: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 
