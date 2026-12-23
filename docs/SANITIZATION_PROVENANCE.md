@@ -56,5 +56,19 @@ projector evidence-kind test was adapted for this tree: its docstring
 and retention assertions describe the public contract
 (`caller-report` + `synthetic-report`).
 
-The discovery suite in this tree passes 121/121 in normal, optimized,
+Re-projection (2026-12-23): the discovery-map differ's input and
+output boundary fix, first integrated and reviewed in the private
+tree, is projected here. The differ now parses its input maps with a
+strict JSON decoder that rejects duplicate object keys and nonfinite
+numbers (`NaN`, `Infinity`, and overflowing literals such as
+`1e999`); previously such ambiguous inputs could be silently
+normalised and two materially different maps could be reported as
+equivalent. Output-write failures in the differ and in the smoke
+projector are now reported as one-line errors with the documented
+exit codes (differ 2, smoke projector 1) instead of tracebacks. The
+accompanying regression test (`test_cli_boundary_followup.py`) uses
+only fictional in-test data and is projected unchanged; the two
+script changes are exactly the private fix and nothing else.
+
+The discovery suite in this tree passes 123/123 in normal, optimized,
 and site-disabled (`-S`) Python modes, standard library only.

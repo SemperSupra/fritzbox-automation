@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 import pathlib
 import sys
 from typing import Any
@@ -25,9 +26,31 @@ CONTAINER_CHILD_FIELDS = {
 }
 
 
+# Match the Mesh reader's strict JSON semantics without importing its CLI.
+def _unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def _finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("nonfinite JSON value")
+    return value
+
+
+def _reject_constant(_text):
+    raise ValueError("nonfinite JSON constant")
+
+
 def load_json(path: pathlib.Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8-sig") as handle:
-        value = json.load(handle)
+        value = json.load(handle, object_pairs_hook=_unique_pairs,
+                          parse_float=_finite_float, parse_constant=_reject_constant)
     if not isinstance(value, dict):
         raise ValueError(f"expected JSON object in {path}")
     return value
@@ -272,7 +295,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=__doc__,
         epilog="Exit codes: 0 = diff written (to stdout, or to --output); "
-        "2 = usage error or invalid/unreadable input. A computed diff of "
+        "2 = usage error or invalid/unreadable input or unwritable output. A computed diff of "
         "differing maps still exits 0; inspect the JSON field "
         "normalizedEquivalent for equality.",
     )
@@ -290,15 +313,19 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         print(f"Cannot read discovery map input: {exc}", file=sys.stderr)
         return 2
-    except ValueError:
+    except (ValueError, RecursionError):
         print("Invalid discovery map input", file=sys.stderr)
         return 2
     rendered = json.dumps(result, indent=2, sort_keys=False) + "\n"
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered, encoding="utf-8")
-    else:
-        sys.stdout.write(rendered)
+    try:
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(rendered, encoding="utf-8")
+        else:
+            sys.stdout.write(rendered)
+    except (OSError, UnicodeError) as exc:
+        print(f"Cannot write discovery map diff: {exc}", file=sys.stderr)
+        return 2
     return 0
 
 
